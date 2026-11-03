@@ -84,3 +84,7 @@ The filename pattern uses `{...}` groups in `DateFormatter` syntax, for example 
 ## Contributing
 
 Build instructions, project layout, and dependencies: [README-dev.md](README-dev.md).
+
+## License
+
+[MIT](LICENSE)
