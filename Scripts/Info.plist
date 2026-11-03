@@ -11,5 +11,8 @@
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
+    <key>SUFeedURL</key><string>https://github.com/lvcas0x1/snip/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>WnfvwBDFs4+q0O8w6Hh2OvR37AixnawNyIddFNV+zRg=</string>
+    <key>SUEnableAutomaticChecks</key><true/>
 </dict>
 </plist>

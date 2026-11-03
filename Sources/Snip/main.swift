@@ -2,6 +2,7 @@ import AppKit
 import Capture
 import Pinning
 import Settings
+import Sparkle
 import os
 
 enum AppCommand: String {
@@ -17,6 +18,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let permission = PermissionService()
     private let onboarding = OnboardingWindowController()
     private let pins = PinManager()
+    /// Sparkle updater: checks the appcast (Info.plist `SUFeedURL`) automatically and on demand.
+    private lazy var updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: self)
     private lazy var snipSession: SnipSessionController = {
         let session = SnipSessionController(settings: settings)
         session.onPin = { [pins] image, frame in
@@ -35,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
         statusItem = item
+        _ = updater
 
         for action in HotkeyAction.allCases {
             hotkeys.setHandler(for: action) { [weak self] in
@@ -85,6 +89,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         add("Snip", .snip, action: .snip)
         menu.addItem(.separator())
         add("Preferences…", .preferences)
+        let update = NSMenuItem(title: "Update", action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
+        update.target = updater
+        menu.addItem(update)
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return menu
@@ -113,6 +120,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+}
+
+// MARK: Update reminders
+
+/// Gentle reminders for a menu-bar app: while an update alert is shown, the app appears in the Dock
+/// (badged when the check was scheduled) so the alert is not lost behind other windows.
+/// https://sparkle-project.org/documentation/gentle-reminders/
+extension AppDelegate: SPUStandardUserDriverDelegate {
+    var supportsGentleScheduledUpdateReminders: Bool { true }
+
+    func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
+        NSApp.setActivationPolicy(.regular)
+        if !state.userInitiated {
+            NSApp.dockTile.badgeLabel = "1"
+        }
+    }
+
+    func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {
+        NSApp.dockTile.badgeLabel = ""
+    }
+
+    func standardUserDriverWillFinishUpdateSession() {
+        NSApp.setActivationPolicy(.accessory)
+    }
 }
 
 let app = NSApplication.shared

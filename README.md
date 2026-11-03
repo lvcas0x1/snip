@@ -17,6 +17,7 @@ Snip is a free, open-source macOS menu-bar app for snipping the screen, annotati
 - **Pin** a snip above all other windows, on every Space, including full-screen apps.
 - **Auto Save** each new selection to a folder as soon as it is made (optional).
 - **Configurable** snip hotkey, image format, save folders, filename pattern, and interface font. Appearance follows the system light/dark setting and accent color.
+- **Automatic updates** through Sparkle: Snip checks for new versions and installs them when you agree.
 
 ## Installation
 
@@ -25,7 +26,13 @@ Requirements: macOS 14 or later on Apple Silicon.
 1. Download `Snip-<version>.dmg` from the [latest release](https://github.com/lvcas0x1/snip/releases/latest).
 2. Open the DMG and drag **Snip** to **Applications**.
 3. Open Snip once. The app is not notarized, so macOS blocks it the first time: go to **System Settings > Privacy & Security** and click **Open Anyway**.
-4. Grant **Screen Recording** in **System Settings > Privacy & Security > Screen Recording** when Snip asks. Snip shows an onboarding window until the permission is granted. The permission must be granted again after each update.
+4. Grant **Screen Recording** in **System Settings > Privacy & Security > Screen Recording** when Snip asks. Snip shows an onboarding window until the permission is granted.
+
+### Updates
+
+Snip checks for updates automatically and asks before installing one. To check now, right-click the menu-bar icon and choose **Update**. Updates keep the Screen Recording permission.
+
+If you installed a version without **Update** in its menu, install the latest release once by hand as above; later versions update themselves.
 
 Snip has no Dock icon. Look for the camera icon in the menu bar. No Accessibility permission is needed.
 
