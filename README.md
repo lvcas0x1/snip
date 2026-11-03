@@ -1,48 +1,37 @@
 # Snip
 
-A native macOS menu-bar app (Swift, AppKit + SwiftUI) for snipping the screen, annotating the snip, and pinning it on screen.
-The planning artifacts are in `openspec/changes/add-screenshot-app/` (proposal, specs, design, tasks).
+Snip is a free, open-source macOS menu-bar app for snipping the screen, annotating the snip, and pinning it on screen.
 
-## Requirements
+![Annotating a snip](docs/images/snip-annotate.png)
 
-- macOS 14 or later.
-- Xcode (built and tested with Xcode 27.0). The active developer directory may be the Command Line Tools; the scripts below set `DEVELOPER_DIR` to `/Applications/Xcode.app/Contents/Developer` unless you override it.
-- No third-party packages.
+| Selecting an area | Preferences |
+|---|---|
+| ![Selecting an area](docs/images/snip-select.png) | ![Preferences](docs/images/preferences.png) |
 
-## Build and run
+## Features
 
-```bash
-Scripts/build-app.sh          # release build -> build/Snip.app
-Scripts/build-app.sh debug    # debug build
-open build/Snip.app
-```
+- **Snip** a window with one click or any area by dragging. Output is at the display's native pixel resolution, and the mouse cursor is never captured.
+- **Annotate** with rectangle, line, arrow, pencil, marker, and text tools. Text supports Japanese input and can be scaled and rotated.
+- **Redact** with mosaic and blur. The original pixels cannot be recovered from the saved image.
+- **Copy, save, or pin** the result. Save as PNG or JPEG; existing files are never overwritten.
+- **Pin** a snip above all other windows, on every Space, including full-screen apps.
+- **Auto Save** each new selection to a folder as soon as it is made (optional).
+- **Configurable** snip hotkey, image format, save folders, filename pattern, and interface font. Appearance follows the system light/dark setting and accent color.
 
-The app has no Dock icon; look for the camera icon in the menu bar.
+## Installation
 
-### Signing and the Screen Recording permission
+Requirements: macOS 14 or later on Apple Silicon.
 
-macOS ties the Screen Recording permission to the app's code signature. With ad-hoc signing (`codesign --sign -`) the signature changes on every build, so the permission is lost after each rebuild.
-`Scripts/build-app.sh` therefore signs with a local code-signing identity named `Screenshot Dev` when one exists in your keychain, and falls back to ad-hoc signing with a warning otherwise. Use another identity with `SIGN_IDENTITY="My Identity" Scripts/build-app.sh`.
+1. Download `Snip-<version>.dmg` from the [latest release](https://github.com/lvcas0x1/snip/releases/latest).
+2. Open the DMG and drag **Snip** to **Applications**.
+3. Open Snip once. The app is not notarized, so macOS blocks it the first time: go to **System Settings > Privacy & Security** and click **Open Anyway**.
+4. Grant **Screen Recording** in **System Settings > Privacy & Security > Screen Recording** when Snip asks. Snip shows an onboarding window until the permission is granted. The permission must be granted again after each update.
 
-There is no notarization and no App Store packaging.
+Snip has no Dock icon. Look for the camera icon in the menu bar. No Accessibility permission is needed.
 
-## Tests
+## Usage
 
-```bash
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
-```
-
-Per-scenario verification status for every spec scenario: [`docs/verification-checklist.md`](docs/verification-checklist.md).
-
-## Permissions
-
-- **Screen Recording** is required to snip. Without it, a snip does not start and an onboarding window explains what to enable in System Settings > Privacy & Security > Screen Recording.
-- On the first capture macOS may show a one-time dialog (Allow / Open System Settings); the capture waits until it is answered.
-- No Accessibility permission is needed.
-
-## Using it
-
-Start a snip with the hotkey (default **⌥/** (Option+/), configurable in Preferences) or a left click on the menu-bar icon. A right click on the icon opens the menu (Snip, Preferences, Quit).
+Start a snip with the hotkey (default **⌥/**, Option+/) or a left click on the menu-bar icon. A right click on the icon opens the menu (Snip, Preferences, Quit).
 
 ### Snipping
 
@@ -52,50 +41,46 @@ Start a snip with the hotkey (default **⌥/** (Option+/), configurable in Prefe
 | Select an area | Drag; resize with the handles, move by dragging inside |
 | Abort | Esc, right-click (when no tool is active), the Close button, or a click outside the selection |
 | Copy | Return, ⌘C, or the Copy button |
-| Save | ⌘S or the Save button (PNG or JPEG, set in Preferences) |
+| Save | ⌘S or the Save button |
 | Pin | The Pin button |
 
-The selection size is shown in pixels. Output is at the display's native pixel resolution. The mouse cursor is never captured. The Save panel opens in the save folder (default `~/Pictures/Snip`). Optional **Auto Save** writes each new selection, without annotations, to the Auto Save folder (default `~/Pictures/Snip/Auto`) as soon as it is made. Both folders can be changed in Preferences. The filename pattern uses `{...}` groups in `DateFormatter` syntax, e.g. `Snip {yyyy-MM-dd HH.mm.ss}`, and existing files are never overwritten.
+The selection size is shown in pixels. The Save panel opens in the save folder (default `~/Pictures/Snip`). Auto Save writes to `~/Pictures/Snip/Auto` by default, without annotations.
 
 ### Annotating
 
-After selecting an area, pick a tool in the toolbar:
+After selecting an area, pick a tool in the toolbar.
 
-- Rectangle, line, arrow, pencil, marker, text, mosaic, blur.
-- Line: click points and right-click to finish a polyline, or drag for a single line. **Tab** switches between line and arrow.
-- Text: click to place, type (Japanese input works), **Esc** to finish. Drag a corner to scale, drag the top handle to rotate; hold **Shift** while rotating to snap to 0/90/180/270 degrees, hold **Shift** when grabbing a corner to level rotated text.
-- Mosaic and blur replace the pixels underneath, so the original content cannot be recovered from the saved image.
-- Color palette, custom color, alpha (0-255), and pen width (1-24 pt; scroll or the **1** / **2** keys).
-- **⌘Z** undo, **⌘Y** redo, **⇧⌘Z** clear all. **Space** hides or shows the annotation controls.
+| Action | How |
+|---|---|
+| Line or polyline | Drag for a single line, or click points and right-click to finish |
+| Switch line / arrow | Tab |
+| Text | Click to place, type, Esc to finish |
+| Scale / rotate text | Drag a corner / drag the top handle (while editing) |
+| Snap rotation to 0/90/180/270° | Hold Shift while rotating |
+| Level rotated text | Hold Shift when grabbing a corner |
+| Pen width (1–24 pt) | Scroll, or the 1 / 2 keys |
+| Color | Palette, custom color, and alpha (0–255) |
+| Undo / redo / clear all | ⌘Z / ⌘Y / ⇧⌘Z |
+| Hide or show annotation controls | Space |
 
 ### Pins
 
-A pinned snip stays above other windows on every Space (including full-screen apps). Drag it to move it; **Esc** (after clicking it) or a right-click closes it.
+Drag a pin to move it. Click it and press **Esc**, or right-click it, to close it.
 
 ### Preferences
 
-Snip hotkey, image format, save folder, Auto Save and its folder, filename pattern, and interface font. Appearance follows the system light/dark setting and accent color.
-
-## Project layout
-
-```
-Sources/
-  Capture/       screen capture, geometry, window detection, selection logic, rendering, file output
-  Annotation/    annotation model, drawing tools, redaction (Core Image), text, undo/redo
-  Pinning/       pin windows
-  Settings/      settings store, hotkey registration (Carbon)
-  DesignSystem/  toolbar components, interface font
-  Snip/          app, overlay, toolbar, Preferences
-Scripts/         build-app.sh, Info.plist
-docs/            verification checklist
-```
+Open **Preferences** from the menu-bar menu to change the snip hotkey, image format, save folder, Auto Save and its folder, filename pattern, and interface font.
+The filename pattern uses `{...}` groups in `DateFormatter` syntax, for example `Snip {yyyy-MM-dd HH.mm.ss}`.
 
 ## Known limitations
 
-- Dual-display behavior is covered by unit tests only; it has not been checked on two physical displays.
-- Text can be scaled and rotated only while it is being edited; once finished it cannot be re-edited. Clicking inside the box being edited starts a new text instead of moving the caret.
-- A mosaic or blur placed over earlier annotations hides the part of those annotations inside its area (it is built from the original screen pixels).
-- Pins cannot be scaled, rotated, or flipped, are not restored after the app quits, and there is no way to create a pin from the clipboard.
-- Window detection selects whole windows only (no UI elements inside a window).
-- The default hotkey (Option+/) is an Option-only combination, which macOS 15.0 and 15.1 refuse to register (macOS 14 and 15.2 or later accept it); on those versions pick another combination in Preferences. It may also conflict with another app's shortcut. If a new combination cannot be registered, Preferences shows an error; a failure at launch is only written to the log (subsystem `dev.lvcas0x1.snip`).
-- Not implemented (dropped from the scope): custom-size capture, whiteboard mode, Quick Save, rounded-corner output, eraser, Shift-constrained shapes, keyboard pixel control, clipboard pinning, show/hide all pins, color picker, history, OCR, recording.
+- macOS 15.0 and 15.1 refuse to register Option-only hotkeys such as the default ⌥/. On those versions pick another combination in Preferences.
+- Text can be scaled and rotated only while it is being edited; finished text cannot be re-edited.
+- A mosaic or blur placed over earlier annotations also hides those annotations inside its area.
+- Pins cannot be scaled, rotated, or flipped, and are not restored after the app quits.
+- Window detection selects whole windows only, not UI elements inside a window.
+- Dual-display behavior has not been tested on two physical displays.
+
+## Contributing
+
+Build instructions, project layout, and dependencies: [README-dev.md](README-dev.md).
