@@ -54,7 +54,7 @@ Per-scenario verification status for every spec scenario: [`docs/verification-ch
 
 ## Release
 
-`.github/workflows/release.yml` runs on every push to `main` that changes `Sources/`, `Tests/`, `Package.swift`, `Package.resolved`, the build scripts, `Scripts/Info.plist`, or the workflow itself (and on manual dispatch). It runs the tests, imports the signing certificate, builds and signs the app for Apple Silicon, packages a DMG, writes the Sparkle update feed, publishes a GitHub release tagged `v<version>` with the DMG and `appcast.xml`, and deletes all older releases.
+`.github/workflows/release.yml` runs only when started by hand (**Actions > Release > Run workflow**); a push does not start it. It runs the tests, imports the signing certificate, builds and signs the app for Apple Silicon, packages a DMG, writes the Sparkle update feed, publishes a GitHub release tagged `v<version>` with the DMG and `appcast.xml`, and deletes all older releases.
 
 ### In-app updates (Sparkle)
 
